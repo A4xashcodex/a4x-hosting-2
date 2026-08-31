@@ -15,13 +15,19 @@ except Exception:
 
 BASE = Path(__file__).resolve().parent
 PUBLIC = BASE / 'public'
-DATA_DIR = BASE / 'data'
-UPLOAD_DIR = BASE / 'uploads'
+
+# Render can have a file named "data" in the project root, so never create
+# runtime state inside BASE/data. Use /tmp by default (or custom env paths).
+RUNTIME_DIR = Path(os.environ.get('RUNTIME_DIR', '/tmp/a4x_cloud')).resolve()
+DATA_DIR = Path(os.environ.get('DATA_DIR', str(RUNTIME_DIR / 'data'))).resolve()
+UPLOAD_DIR = Path(os.environ.get('UPLOAD_DIR', str(RUNTIME_DIR / 'uploads'))).resolve()
+
 STATE_FILE = DATA_DIR / 'state.json'
 USERS_FILE = DATA_DIR / 'users.json'
 ERRORS_FILE = DATA_DIR / 'errors.json'
-DATA_DIR.mkdir(exist_ok=True)
-UPLOAD_DIR.mkdir(exist_ok=True)
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__, static_folder=str(PUBLIC), static_url_path='/public', template_folder=str(BASE / 'templates'))
 app.secret_key = os.environ.get('SECRET_KEY', uuid.uuid4().hex)
